@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/FestivalManagement.WinForms/FestivalManagement.WinForms.csproj" />
+    <Project Path="src/FestivalManagement.Application/FestivalManagement.Application.csproj" />
+    <Project Path="src/FestivalManagement.Console/FestivalManagement.Console.csproj" />
+    <Project Path="src/FestivalManagement.Domain/FestivalManagement.Domain.csproj" />
+    <Project Path="src/FestivalManagement.Infrastructure/FestivalManagement.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/FestivalManagement.Tests/FestivalManagement.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,72 @@
+@startuml FestivalDomainClassDiagram
+
+title Festival Management System - Domain Class Diagram
+top to bottom direction
+
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+abstract class Person {
+    + PersonId : int {readOnly}
+    + Name : string {private set}
+    + Telephone : string {private set}
+    + Email : string {private set}
+    + Role : PersonRole {abstract}
+    + UpdateContactDetails(name, telephone, email) : void
+    + GetOperationalSummary() : string {abstract}
+}
+
+class Performer {
+    - _genres : List<Genre>
+    + Fee : decimal {private set}
+    + Genres : IReadOnlyCollection<Genre>
+    + Role : PersonRole {override}
+    + UpdatePerformanceDetails(fee, genres) : void
+    + CalculateCost() : decimal
+    + GetOperationalSummary() : string {override}
+}
+
+class CrewMember {
+    + HourlyRate : decimal {private set}
+    + EmploymentType : EmploymentType {private set}
+    + WeeklyHours : int {private set}
+    + Role : PersonRole {override}
+    + UpdateEmploymentDetails(rate, type, hours) : void
+    + CalculateCost() : decimal
+    + GetOperationalSummary() : string {override}
+}
+
+class Vendor {
+    - _categories : List<ProductCategory>
+    + BusinessName : string {private set}
+    + Categories : IReadOnlyCollection<ProductCategory>
+    + Role : PersonRole {override}
+    + UpdateVendorDetails(name, categories) : void
+    + GetOperationalSummary() : string {override}
+}
+
+interface IEventCostContributor {
+    + CalculateCost() : decimal
+}
+
+class Genre {
+    + GenreId : int
+    + Name : string
+}
+
+class ProductCategory {
+    + CategoryId : int
+    + Name : string
+}
+
+Person <|-- Performer
+Person <|-- CrewMember
+Person <|-- Vendor
+IEventCostContributor <|.. Performer
+IEventCostContributor <|.. CrewMember
+Performer "0..*" -- "2" Genre : selects
+Vendor "0..*" -- "3" ProductCategory : selects
+
+@enduml

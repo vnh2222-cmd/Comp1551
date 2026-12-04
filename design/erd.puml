@@ -1,0 +1,76 @@
+@startuml FestivalDatabaseERD
+
+title Festival Management System - Entity Relationship Diagram
+
+top to bottom direction
+
+hide circle
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam linetype ortho
+skinparam entity {
+    BackgroundColor #F8FAFC
+    BorderColor #334155
+}
+
+entity Persons {
+    * PersonID : INT <<PK, AI>>
+    --
+    * Name : NVARCHAR(100)
+    * Telephone : VARCHAR(30)
+    * Email : VARCHAR(254) <<UQ>>
+    * Role : VARCHAR(20)
+    DeletedAtUtc : DATETIME2(3) <<nullable>>
+}
+
+entity Performers {
+    * PersonID : INT <<PK, FK>>
+    --
+    * Fee : DECIMAL(10,2)
+}
+
+entity CrewMembers {
+    * PersonID : INT <<PK, FK>>
+    --
+    * HourlyRate : DECIMAL(8,2)
+    * EmploymentType : VARCHAR(20)
+    * WeeklyHours : INT
+}
+
+entity Vendors {
+    * PersonID : INT <<PK, FK>>
+    --
+    * BusinessName : NVARCHAR(120)
+}
+
+entity Genres {
+    * GenreID : INT <<PK, AI>>
+    --
+    * Name : NVARCHAR(80) <<UQ>>
+}
+
+entity PerformerGenres {
+    * PersonID : INT <<PK, FK>>
+    * GenreID : INT <<PK, FK>>
+}
+
+entity ProductCategories {
+    * CategoryID : INT <<PK, AI>>
+    --
+    * Name : NVARCHAR(80) <<UQ>>
+}
+
+entity VendorCategories {
+    * PersonID : INT <<PK, FK>>
+    * CategoryID : INT <<PK, FK>>
+}
+
+Persons ||--o| Performers : is a
+Persons ||--o| CrewMembers : is a
+Persons ||--o| Vendors : is a
+Performers ||--o{ PerformerGenres : assigned
+Genres ||--o{ PerformerGenres : classifies
+Vendors ||--o{ VendorCategories : sells
+ProductCategories ||--o{ VendorCategories : classifies
+
+@enduml

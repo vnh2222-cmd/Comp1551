@@ -1,0 +1,58 @@
+@startuml CreatePersonSequence
+
+title Save a New Performer - Sequence Diagram
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequenceMessageAlign center
+hide footbox
+
+actor "Staff" as Staff
+boundary "Editor form" as View
+control "Editor controller" as Controller
+control "Person service" as Service
+entity "Person repository" as Repository
+database "SQL Server" as Database
+
+Staff -> View : Enter details; click Save
+View -> Controller : SaveRequested
+Controller -> Controller : BuildRequest() from view
+Controller -> Service : CreateAsync(request)
+Service -> Repository : EmailExistsAsync(email)
+Repository -> Database : SELECT CASE WHEN EXISTS(...)
+Database --> Repository : exists
+Repository --> Service : exists
+
+alt Email exists
+    Service --> Controller : Failure(message)
+    Controller -> View : ShowError(message)
+else Email available
+    Service -> Service : ResolveGenresAsync(); new Performer
+    note right of Service
+      ResolveGenresAsync calls ILookupRepository.
+      Performer enforces exactly two distinct genres.
+    end note
+    alt Invalid genre or domain value
+        Service --> Controller : Failure(message)
+        Controller -> View : ShowError(message)
+    else Valid performer
+        Service -> Repository : AddAsync(performer)
+        Repository -> Database : BEGIN TRANSACTION
+        Repository -> Database : INSERT parent, subtype, two links
+        Repository -> Database : COMMIT
+        Database --> Repository : commit complete
+        Repository --> Service : new PersonID
+        Service --> Controller : Success(PersonID)
+        Controller -> View : CloseWithSuccess()
+    end
+end
+
+note over Service, Database
+  On a SQL write failure, the repository rolls back;
+  the service returns Failure and the dialog stays open.
+end note
+
+note over View, Controller
+  MainController reloads the list after dialog success.
+end note
+
+@enduml

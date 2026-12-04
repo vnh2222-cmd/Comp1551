@@ -1,0 +1,47 @@
+@startuml FestivalArchitectureDiagram
+
+title Festival Management System - Layered Architecture
+top to bottom direction
+
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam linetype ortho
+skinparam rectangle {
+    RoundCorner 8
+    BorderColor #334155
+}
+
+rectangle "**Console Presentation (MVC)**\nFestivalManagement.Console\nConsoleView · ConsoleController" as ConsoleUI #E0F2FE
+rectangle "**Graphical Presentation**\nFestivalManagement.WinForms\nMainForm · MainController\nEditor, Recycle Bin and Cost Report" as WindowsUI #E0F2FE
+
+rectangle "**Application Layer**\nFestivalManagement.Application\n\nPersonService · ReportService\nRepository/service/export interfaces\nRequests · DTOs · OperationResult" as Application #ECFDF5
+
+rectangle "**Domain Layer**\nFestivalManagement.Domain\n\nPerson inheritance hierarchy\nGenre · ProductCategory\nIEventCostContributor · validation rules" as Domain #FFF7ED
+
+rectangle "**Infrastructure Layer**\nFestivalManagement.Infrastructure\n\nSqlServerPersonRepository\nSqlServerLookupRepository\nSqlServerConnectionFactory\nClosedXmlPersonExcelExporter" as Infrastructure #F5F3FF
+
+database "**Persistent Store**\nSQL Server Express\nFestivalManagement" as Database #F1F5F9
+
+ConsoleUI -down-> Application : calls service interfaces
+WindowsUI -down-> Application : calls service interfaces
+Application -down-> Domain : creates and operates on entities
+Infrastructure .up.> Application : implements repository interfaces
+Infrastructure -up-> Domain : maps rows to domain objects
+Infrastructure -down-> Database : parameterised SQL + transactions
+
+note right of WindowsUI
+  Each app wires dependencies in Program.cs.
+  Views handle input and display.
+end note
+
+note right of Application
+  Use cases depend on abstractions.
+  This is dependency inversion (DIP).
+end note
+
+note right of Infrastructure
+  Transactions cover inserts and edits across tables.
+  Soft delete and restore update one timestamp.
+end note
+
+@enduml

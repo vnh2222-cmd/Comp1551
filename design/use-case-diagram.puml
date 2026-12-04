@@ -1,0 +1,60 @@
+@startuml FestivalUseCaseDiagram
+
+title Festival Management System - Use Case Diagram
+left to right direction
+
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam packageStyle rectangle
+
+actor "Festival Staff" as Staff
+
+rectangle "Festival Management System" {
+    usecase "View people" as View
+    usecase "Filter people by role" as Filter
+    usecase "Search people" as Search
+    usecase "Sort people" as Sort
+    usecase "Add person" as Add
+    usecase "Add performer" as AddPerformer
+    usecase "Add crew member" as AddCrew
+    usecase "Add vendor" as AddVendor
+    usecase "Edit person" as Edit
+    usecase "Move person to Recycle Bin" as Delete
+    usecase "Confirm deletion" as Confirm
+    usecase "View Recycle Bin" as Bin
+    usecase "Restore person" as Restore
+    usecase "Validate input" as Validate
+    usecase "Check unique email" as UniqueEmail
+    usecase "View cost report" as Report
+    usecase "Export displayed people\nto Excel (WinForms)" as Export
+    usecase "Switch light or dark mode\n(WinForms)" as Theme
+}
+
+Staff --> View
+Staff --> Filter
+Staff --> Search
+Staff --> Sort
+Staff --> Add
+Staff --> Edit
+Staff --> Delete
+Staff --> Bin
+Staff --> Restore
+Staff --> Report
+Staff --> Export
+Staff --> Theme
+
+AddPerformer -up-|> Add
+AddCrew -up-|> Add
+AddVendor -up-|> Add
+Add ..> Validate : <<include>>
+Edit ..> Validate : <<include>>
+Validate ..> UniqueEmail : <<include>>
+Delete ..> Confirm : <<include>>
+
+note right of Validate
+  Role rules include exactly two performer genres,
+  valid crew hour ranges and exactly three
+  vendor product categories.
+end note
+
+@enduml

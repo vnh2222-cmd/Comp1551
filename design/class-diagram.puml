@@ -1,0 +1,129 @@
+@startuml FestivalManagementClassDiagram
+
+title Festival Management System - Application Class Diagram
+left to right direction
+
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam packageStyle rectangle
+
+package "Presentation - WinForms" {
+    interface IMainView {
+        + AddRequested : event
+        + FilterChanged : event
+        + ExportExcelRequested : event
+        + RecycleBinRequested : event
+        + ShowPeople(people) : void
+    }
+    class MainForm
+    class MainController {
+        - _view : IMainView
+        - _personService : IPersonService
+        - _reportService : IReportService
+        - _editorDialogService : IPersonEditorDialogService
+        - _excelExporter : IPersonExcelExporter
+    }
+    interface IPersonEditorView {
+        + SaveRequested : event
+        + CloseWithSuccess() : void
+    }
+    class PersonEditorForm
+    class PersonEditorController {
+        - _view : IPersonEditorView
+        - _personService : IPersonService
+    }
+    interface IPersonEditorDialogService {
+        + ShowAsync(personId) : Task<bool>
+    }
+    class PersonEditorDialogService
+
+    IMainView <|.. MainForm
+    MainController --> IMainView
+    IPersonEditorView <|.. PersonEditorForm
+    PersonEditorController --> IPersonEditorView
+    IPersonEditorDialogService <|.. PersonEditorDialogService
+    PersonEditorDialogService --> PersonEditorController : creates
+    PersonEditorDialogService --> PersonEditorForm : creates
+    MainController --> IPersonEditorDialogService
+}
+
+package "Presentation - Console MVC" {
+    interface IConsoleView {
+        + ShowMainMenu() : void
+        + ShowDeletedPeople(people) : void
+    }
+    class ConsoleView
+    class ConsoleController {
+        + RunAsync() : Task
+    }
+    IConsoleView <|.. ConsoleView
+    ConsoleController --> IConsoleView
+}
+
+package "Application" {
+    interface IPersonService {
+        + DeleteAsync(personId)
+        + GetDeletedAsync()
+        + RestoreAsync(personId)
+    }
+    class PersonService
+    interface IReportService
+    class ReportService
+    interface IPersonRepository
+    interface ILookupRepository
+    interface IPersonExcelExporter
+
+    IPersonService <|.. PersonService
+    IReportService <|.. ReportService
+    PersonService --> IPersonRepository
+    PersonService --> ILookupRepository
+    ReportService --> IPersonRepository
+}
+
+package "Infrastructure" {
+    class SqlServerPersonRepository
+    class SqlServerLookupRepository
+    class ClosedXmlPersonExcelExporter
+
+    IPersonRepository <|.. SqlServerPersonRepository
+    ILookupRepository <|.. SqlServerLookupRepository
+    IPersonExcelExporter <|.. ClosedXmlPersonExcelExporter
+}
+
+package "Domain" {
+    abstract class Person {
+        + Name : string {private set}
+        + Role : PersonRole {abstract}
+        + GetOperationalSummary() : string {abstract}
+    }
+    class Performer
+    class CrewMember
+    class Vendor
+    interface IEventCostContributor {
+        + CalculateCost() : decimal
+    }
+    Person <|-- Performer
+    Person <|-- CrewMember
+    Person <|-- Vendor
+    IEventCostContributor <|.. Performer
+    IEventCostContributor <|.. CrewMember
+}
+
+MainController --> IPersonService
+MainController --> IReportService
+ConsoleController --> IPersonService
+ConsoleController --> IReportService
+MainController --> IPersonExcelExporter
+PersonEditorController --> IPersonService
+IPersonRepository ..> Person : persists
+PersonService ..> Person : constructs and maps
+ReportService ..> IEventCostContributor : polymorphic cost
+
+note bottom of MainController
+  Program.cs wires concrete implementations at startup.
+  Forms raise events; controllers coordinate use cases.
+end note
+
+@enduml
